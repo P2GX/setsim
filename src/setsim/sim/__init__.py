@@ -4,9 +4,9 @@ from ._base import (SimilarityMeasure, SimilarityMeasureResult, SimilarityKernel
                     OntoSetSimilarityKernel, SetSimilarityKernel,  WeightedSimilarity, SetSimilaritiesKernel)
 from ._ic import IcTransformer, IcCalculator, import_mica_ic_dict, import_one_sided_mica_ic_dict
 from ._jaccard import JaccardSimilarityKernel, JaccardSimilaritiesKernel
-from ._simici import SimIciSimilarityKernel, SimIciSimilaritiesKernel
+from ._setsim import SetSimSimilarityKernel, SetSimSimilaritiesKernel
 from ._phrank import PhrankSimilarityKernel, PhrankSimilaritiesKernel
-from ._simgic import SimGicSimilarityKernel, SimGicSimilaritiesKernel
-from ._simgci import SimGciSimilarityKernel, SimGciSimilaritiesKernel
+from ._icweightedjaccard import IcWeightedJaccardSimilarityKernel, IcWeightedJaccardSimilaritiesKernel
+from ._nsetsim import NSetSimSimilarityKernel, NSetSimSimilaritiesKernel
 from ._count import CountSimilarityKernel, CountSimilaritiesKernel
-from ._roxas import RoxasSimilaritiesKernel
+from ._sora import SoraSimilaritiesKernel

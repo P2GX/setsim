@@ -10,15 +10,15 @@ from hpotk import MinimalOntology
 import setsim
 from setsim.model import Sample
 from setsim.model._base import FastPhenotyped
-from setsim.sim import SimIciSimilarityKernel, JaccardSimilarityKernel
+from setsim.sim import SetSimSimilarityKernel, JaccardSimilarityKernel
 from setsim.sim import IcCalculator, IcTransformer
 from setsim.sim._count import CountSimilarityKernel
 from setsim.sim._jaccard import JaccardSimilaritiesKernel
 from setsim.sim._phrank import PhrankSimilarityKernel, PhrankSimilaritiesKernel
-from setsim.sim._roxas import RoxasSimilarityKernel, RoxasSimilaritiesKernel
-from setsim.sim._simgci import SimGciSimilarityKernel, SimGciSimilaritiesKernel
-from setsim.sim._simgic import SimGicSimilarityKernel, SimGicSimilaritiesKernel
-from setsim.sim._simici import SimIciSimilaritiesKernel
+from setsim.sim._sora import SoraSimilarityKernel, SoraSimilaritiesKernel
+from setsim.sim._nsetsim import NSetSimSimilarityKernel, NSetSimSimilaritiesKernel
+from setsim.sim._icweightedjaccard import IcWeightedJaccardSimilarityKernel, IcWeightedJaccardSimilaritiesKernel
+from setsim.sim._setsim import SetSimSimilaritiesKernel
 
 test_data = resource_filename(__name__, '../data')
 fpath_hpo = os.path.join(test_data, 'hp.toy.json')
@@ -64,7 +64,7 @@ bayes_ic_dict = transformer.transform(ic_dict, strategy="bayesian")
 class TestSumsim(unittest.TestCase):
 
     def test_calculate_total_ic(self):
-        kernel = SimIciSimilarityKernel(hpo, delta_ic_dict)
+        kernel = SetSimSimilarityKernel(hpo, delta_ic_dict)
         root_ic = kernel._score_feature_sets(
             ({hpo.get_term("HP:0000118").identifier}, {hpo.get_term("HP:0000118").identifier}))
         self.assertAlmostEqual(root_ic, 0.0, 8)  # add assertion here
@@ -76,7 +76,7 @@ class TestSumsim(unittest.TestCase):
                                  f'{kernel._score_feature_sets((term_ancestors, term_ancestors))}.\n Term ancestors: {term_ancestors}')
 
     def test_get_all_shared_features(self):
-        kernel = SimIciSimilarityKernel(hpo, delta_ic_dict)
+        kernel = SetSimSimilarityKernel(hpo, delta_ic_dict)
         matt_bill_overlap_ids = ['HP:0000118',
                                  'HP:0033127',
                                  'HP:0040064',
@@ -116,7 +116,7 @@ class TestSumsim(unittest.TestCase):
         self.assertAlmostEqual(kernel.compute(test_sample_1, test_sample_2).similarity, 2, 8)
 
     def test_roxas(self):
-        kernel = RoxasSimilarityKernel(hpo, delta_ic_dict)
+        kernel = SoraSimilarityKernel(hpo, delta_ic_dict)
         self.assertAlmostEqual(kernel.compute(test_samples[0], test_samples[0]).similarity, 1.0, 8)
         # Test that passing terms with zero ic returns zero similarity
         self.assertEqual(kernel.compute(test_samples[0], root_sample).similarity, 0.0)
@@ -126,13 +126,13 @@ class TestSumsim(unittest.TestCase):
         self.assertAlmostEqual(kernel.compute(test_sample_1, test_sample_2).similarity, 6/11, 8)
 
     def test_roxassimilarities(self):
-        similarity_kernel = RoxasSimilarityKernel(hpo, delta_ic_dict)
+        similarity_kernel = SoraSimilarityKernel(hpo, delta_ic_dict)
         toms_features = test_samples[0].phenotypic_features
         sample_iteration = [FastPhenotyped(phenotypic_features=toms_features[:i])
                             for i in range(1, len(toms_features) + 1)]
         similarity_results = [round(similarity_kernel.compute(s_iter, test_samples[3]).similarity, 8) for s_iter in
                               sample_iteration]
-        similarities_kernel = RoxasSimilaritiesKernel(disease=test_samples[3], hpo=hpo, delta_ic_dict=delta_ic_dict)
+        similarities_kernel = SoraSimilaritiesKernel(disease=test_samples[3], hpo=hpo, delta_ic_dict=delta_ic_dict)
         similarities_result = [round(ic, 8) for ic in similarities_kernel.compute(test_samples[0])]
         self.assertEqual(similarity_results, similarities_result)
         self.assertEqual(similarities_kernel.compute(root_sample), [0.0])
@@ -142,7 +142,7 @@ class TestSumsim(unittest.TestCase):
         # Phrank would normally takes the bayes_ic_dict as an argument, but we are using the delta_ic_dict for testing
         # since it should behave exactly like setsim when given the delta_ic_dict
         kernel_phrank = PhrankSimilarityKernel(hpo, bayes_ic_dict=delta_ic_dict)
-        kernel_sumsim = SimIciSimilarityKernel(hpo, delta_ic_dict=delta_ic_dict)
+        kernel_sumsim = SetSimSimilarityKernel(hpo, delta_ic_dict=delta_ic_dict)
         for i_sample in test_samples:
             self.assertEqual(kernel_phrank.compute(i_sample, test_samples[0]).similarity,
                              kernel_sumsim.compute(i_sample, test_samples[0]).similarity)
@@ -160,7 +160,7 @@ class TestSumsim(unittest.TestCase):
         self.assertEqual(similarities_kernel.compute(root_sample), [0.0])
 
     def test_simgic(self):
-        kernel = SimGicSimilarityKernel(hpo, ic_dict)
+        kernel = IcWeightedJaccardSimilarityKernel(hpo, ic_dict)
         self.assertAlmostEqual(kernel.compute(test_samples[0], test_samples[0]).similarity, 1.0, 8)
         # Test that passing terms with zero ic returns zero similarity
         self.assertEqual(kernel.compute(test_samples[0], root_sample).similarity, 0.0)
@@ -170,19 +170,19 @@ class TestSumsim(unittest.TestCase):
         self.assertAlmostEqual(kernel.compute(test_sample_1, test_sample_2).similarity, 1 / 11, 8)
 
     def test_simgicimilarities(self):
-        similarity_kernel = SimGicSimilarityKernel(hpo, ic_dict)
+        similarity_kernel = IcWeightedJaccardSimilarityKernel(hpo, ic_dict)
         toms_features = test_samples[0].phenotypic_features
         sample_iteration = [FastPhenotyped(phenotypic_features=toms_features[:i])
                             for i in range(1, len(toms_features) + 1)]
         similarity_results = [round(similarity_kernel.compute(s_iter, test_samples[3]).similarity, 8) for s_iter in
                               sample_iteration]
-        similarities_kernel = SimGicSimilaritiesKernel(disease=test_samples[3], hpo=hpo, ic_dict=ic_dict)
+        similarities_kernel = IcWeightedJaccardSimilaritiesKernel(disease=test_samples[3], hpo=hpo, ic_dict=ic_dict)
         similarities_result = [round(ic, 8) for ic in similarities_kernel.compute(test_samples[0])]
         self.assertEqual(similarity_results, similarities_result)
         self.assertEqual(similarities_kernel.compute(root_sample), [0.0])
 
     def test_simcic(self):
-        kernel = SimGicSimilarityKernel(hpo, delta_ic_dict)
+        kernel = IcWeightedJaccardSimilarityKernel(hpo, delta_ic_dict)
         self.assertAlmostEqual(kernel.compute(test_samples[0], test_samples[0]).similarity, 1.0, 8)
         # Test that passing terms with zero ic returns zero similarity
         self.assertEqual(kernel.compute(test_samples[0], root_sample).similarity, 0.0)
@@ -192,25 +192,25 @@ class TestSumsim(unittest.TestCase):
         self.assertAlmostEqual(kernel.compute(test_sample_1, test_sample_2).similarity, 1 / 11, 8)
 
     def test_simcicimilarities(self):
-        similarity_kernel = SimGciSimilarityKernel(hpo, delta_ic_dict)
+        similarity_kernel = NSetSimSimilarityKernel(hpo, delta_ic_dict)
         toms_features = test_samples[0].phenotypic_features
         sample_iteration = [FastPhenotyped(phenotypic_features=toms_features[:i])
                             for i in range(1, len(toms_features) + 1)]
         similarity_results = [round(similarity_kernel.compute(s_iter, test_samples[3]).similarity, 8) for s_iter in
                               sample_iteration]
-        similarities_kernel = SimGciSimilaritiesKernel(disease=test_samples[3], hpo=hpo, delta_ic_dict=delta_ic_dict)
+        similarities_kernel = NSetSimSimilaritiesKernel(disease=test_samples[3], hpo=hpo, delta_ic_dict=delta_ic_dict)
         similarities_result = [round(ic, 8) for ic in similarities_kernel.compute(test_samples[0])]
         self.assertEqual(similarity_results, similarities_result)
         self.assertEqual(similarities_kernel.compute(root_sample), [0.0])
 
     def test_sumsimsimilarities(self):
-        similarity_kernel = SimIciSimilarityKernel(hpo, delta_ic_dict)
+        similarity_kernel = SetSimSimilarityKernel(hpo, delta_ic_dict)
         toms_features = test_samples[0].phenotypic_features
         sample_iteration = [FastPhenotyped(phenotypic_features=toms_features[:i])
                             for i in range(1, len(toms_features) + 1)]
         similarity_results = [round(similarity_kernel.compute(s_iter, test_samples[3]).similarity, 8) for s_iter in
                               sample_iteration]
-        similarities_kernel = SimIciSimilaritiesKernel(disease=test_samples[3], hpo=hpo, delta_ic_dict=delta_ic_dict)
+        similarities_kernel = SetSimSimilaritiesKernel(disease=test_samples[3], hpo=hpo, delta_ic_dict=delta_ic_dict)
         similarities_result = [round(ic, 8) for ic in similarities_kernel.compute(test_samples[0])]
         self.assertEqual(similarity_results, similarities_result)
         self.assertEqual(similarities_kernel.compute(root_sample), [0.0])

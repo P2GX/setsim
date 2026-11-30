@@ -76,7 +76,8 @@ class IcTransformer:
         delta_ic_dict = {}
         for term_id, term_ic in ic_dict.items():
             if term_id != self._root:
-                parent_ic = max((ic_dict[parent] for parent in self._hpo.graph.get_parents(term_id)), default=0)
+                parents = self._hpo.graph.get_parents(term_id)
+                parent_ic = max(ic_dict[parent] for parent in parents if parent in ic_dict)
             else:
                 parent_ic = 0
             delta_ic_dict[term_id] = term_ic - parent_ic

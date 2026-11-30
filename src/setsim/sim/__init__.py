@@ -7,6 +7,7 @@ from ._jaccard import JaccardSimilarityKernel, JaccardSimilaritiesKernel
 from ._setsim import SetSimSimilarityKernel, SetSimSimilaritiesKernel
 from ._phrank import PhrankSimilarityKernel, PhrankSimilaritiesKernel
 from ._icweightedjaccard import IcWeightedJaccardSimilarityKernel, IcWeightedJaccardSimilaritiesKernel
+from ._icweightedcount import IcWeightedCountSimilaritiesKernel, IcWeightedCountSimilarityKernel
 from ._nsetsim import NSetSimSimilarityKernel, NSetSimSimilaritiesKernel
 from ._count import CountSimilarityKernel, CountSimilaritiesKernel
-from ._sora import SoraSimilaritiesKernel
+from ._sora import SoraSimilaritiesKernel, SoraSimilarityKernel

@@ -47,7 +47,7 @@ class TestGetNullDistribution(unittest.TestCase):
         disease_features = [TermId.from_curie(term) for term in ["HP:0004026", "HP:0032648"]]
         disease = DiseaseModel(disease_id, "Test_Disease", disease_features, hpo)
         number_of_patients = 100
-        get_dist = GetNullDistribution(disease, method="simici", hpo=hpo, num_patients=number_of_patients,
+        get_dist = GetNullDistribution(disease, method="setsim", hpo=hpo, num_patients=number_of_patients,
                                        num_features_per_patient=10, delta_ic_dict=delta_ic_dict)
         self.assertEqual(get_dist.get_pval(0, 2), 1.0)
         self.assertEqual(get_dist.get_pval(10, 4), 0.0)
@@ -75,75 +75,75 @@ class TestBenchmark(unittest.TestCase):
         disease = DiseaseModel(disease_id, "Test_Disease", disease_features, hpo)
         benchmark = SimilarityMatrix(hpo, test_samples, 100, num_features_distribution=10, ic_dict=ic_dict, bayes_ic_dict=bayes_ic_dict,
                                      delta_ic_dict=delta_ic_dict, mica_dict=mica_dict, chunksize=1,
-                                     similarity_methods=["simici", "phenomizer", "jaccard", "simgic", "phrank",
-                                                         "simgci",
+                                     similarity_methods=["setsim", "phenomizer", "jaccard", "icweightedjaccard", "phrank",
+                                                         "nsetsim",
                                                          "count"])
         results = benchmark.compute_diagnostic_similarities([disease])
-        self.assertTrue(results["MONDO_1234567_simici_pval"].loc["Tom"] <
-                        results["MONDO_1234567_simici_pval"].loc["Bill"])
-        self.assertTrue(results["MONDO_1234567_simici_sim"].loc["Tom"] >
-                        results["MONDO_1234567_simici_sim"].loc["Bill"])
+        self.assertTrue(results["MONDO_1234567_setsim_pval"].loc["Tom"] <
+                        results["MONDO_1234567_setsim_pval"].loc["Bill"])
+        self.assertTrue(results["MONDO_1234567_setsim_sim"].loc["Tom"] >
+                        results["MONDO_1234567_setsim_sim"].loc["Bill"])
         self.assertEqual(results["MONDO_1234567_phenomizer_pval"].loc["Matt"],
                          results["MONDO_1234567_phenomizer_pval"].loc["Kayla"])
         self.assertTrue(results["MONDO_1234567_phenomizer_sim"].loc["Tom"] >
                         results["MONDO_1234567_phenomizer_sim"].loc["Bill"])
         self.assertTrue(results["MONDO_1234567_jaccard_sim"].loc["Tom"] >
                         results["MONDO_1234567_jaccard_sim"].loc["Bill"])
-        self.assertTrue(results["MONDO_1234567_simgic_sim"].loc["Tom"] >
-                        results["MONDO_1234567_simgic_sim"].loc["Bill"])
+        self.assertTrue(results["MONDO_1234567_icweightedjaccard_sim"].loc["Tom"] >
+                        results["MONDO_1234567_icweightedjaccard_sim"].loc["Bill"])
         self.assertTrue(results["MONDO_1234567_phrank_sim"].loc["Tom"] >
                         results["MONDO_1234567_phrank_sim"].loc["Bill"])
-        self.assertTrue(results["MONDO_1234567_simgci_sim"].loc["Tom"] >
-                        results["MONDO_1234567_simgci_sim"].loc["Bill"])
+        self.assertTrue(results["MONDO_1234567_nsetsim_sim"].loc["Tom"] >
+                        results["MONDO_1234567_nsetsim_sim"].loc["Bill"])
 
         # Repeat with ic_dict
         benchmark = SimilarityMatrix(hpo, test_samples, 100, num_features_distribution=10, bayes_ic_dict=bayes_ic_dict, delta_ic_dict=delta_ic_dict,
                                      ic_dict=ic_dict,
                                      chunksize=1,
-                                     similarity_methods=["simici", "phenomizer", "jaccard", "simgic", "phrank", "simgci"])
+                                     similarity_methods=["setsim", "phenomizer", "jaccard", "icweightedjaccard", "phrank", "nsetsim"])
         results = benchmark.compute_diagnostic_similarities([disease])
-        self.assertTrue(results["MONDO_1234567_simici_pval"].loc["Tom"] <
-                        results["MONDO_1234567_simici_pval"].loc["Bill"])
-        self.assertTrue(results["MONDO_1234567_simici_sim"].loc["Tom"] >
-                        results["MONDO_1234567_simici_sim"].loc["Bill"])
+        self.assertTrue(results["MONDO_1234567_setsim_pval"].loc["Tom"] <
+                        results["MONDO_1234567_setsim_pval"].loc["Bill"])
+        self.assertTrue(results["MONDO_1234567_setsim_sim"].loc["Tom"] >
+                        results["MONDO_1234567_setsim_sim"].loc["Bill"])
         self.assertEqual(results["MONDO_1234567_phenomizer_pval"].loc["Matt"],
                          results["MONDO_1234567_phenomizer_pval"].loc["Kayla"])
         self.assertTrue(results["MONDO_1234567_phenomizer_sim"].loc["Tom"] >
                         results["MONDO_1234567_phenomizer_sim"].loc["Bill"])
         self.assertTrue(results["MONDO_1234567_jaccard_sim"].loc["Tom"] >
                         results["MONDO_1234567_jaccard_sim"].loc["Bill"])
-        self.assertTrue(results["MONDO_1234567_simgic_sim"].loc["Tom"] >
-                        results["MONDO_1234567_simgic_sim"].loc["Bill"])
+        self.assertTrue(results["MONDO_1234567_icweightedjaccard_sim"].loc["Tom"] >
+                        results["MONDO_1234567_icweightedjaccard_sim"].loc["Bill"])
         self.assertTrue(results["MONDO_1234567_phrank_sim"].loc["Tom"] >
                         results["MONDO_1234567_phrank_sim"].loc["Bill"])
-        self.assertTrue(results["MONDO_1234567_simgci_sim"].loc["Tom"] >
-                        results["MONDO_1234567_simgci_sim"].loc["Bill"])
+        self.assertTrue(results["MONDO_1234567_nsetsim_sim"].loc["Tom"] >
+                        results["MONDO_1234567_nsetsim_sim"].loc["Bill"])
 
         # Repeat without distribution
         benchmark = SimilarityMatrix(hpo, test_samples, 0, num_features_distribution=10, delta_ic_dict=delta_ic_dict, ic_dict=ic_dict,
-                                     chunksize=1, similarity_methods=["simici", "phenomizer", "jaccard"])
+                                     chunksize=1, similarity_methods=["setsim", "phenomizer", "jaccard"])
         results = benchmark.compute_diagnostic_similarities([disease])
-        self.assertTrue(results["MONDO_1234567_simici_sim"].loc["Tom"] >
-                        results["MONDO_1234567_simici_sim"].loc["Bill"])
+        self.assertTrue(results["MONDO_1234567_setsim_sim"].loc["Tom"] >
+                        results["MONDO_1234567_setsim_sim"].loc["Bill"])
         self.assertTrue(results["MONDO_1234567_phenomizer_sim"].loc["Tom"] >
                         results["MONDO_1234567_phenomizer_sim"].loc["Bill"])
 
     def test_patient2patient_similarities(self):
         benchmark = SimilarityMatrix(hpo, test_samples, 100, num_features_distribution=10, ic_dict=ic_dict, bayes_ic_dict=bayes_ic_dict,
                                      delta_ic_dict=delta_ic_dict, mica_dict=mica_dict, chunksize=1,
-                                     similarity_methods=["simici", "phenomizer", "jaccard", "simgic", "phrank", "simgci"])
+                                     similarity_methods=["setsim", "phenomizer", "jaccard", "icweightedjaccard", "phrank", "nsetsim"])
         results = benchmark.compute_person2person_similarities(test_samples)
         # assert symmetries
         self.assertEqual(results["Kayla_phrank_sim"].loc["Tom"],
                          results["Tom_phrank_sim"].loc["Kayla"])
-        self.assertEqual(results["Bill_simici_sim"].loc["Tom"],
-                         results["Tom_simici_sim"].loc["Bill"])
+        self.assertEqual(results["Bill_setsim_sim"].loc["Tom"],
+                         results["Tom_setsim_sim"].loc["Bill"])
         self.assertEqual(results["Bill_jaccard_sim"].loc["Tom"],
                          results["Tom_jaccard_sim"].loc["Bill"])
-        self.assertAlmostEqual(results["Bill_simgic_sim"].loc["Tom"],
-                         results["Tom_simgic_sim"].loc["Bill"], 8)
-        self.assertAlmostEqual(results["Bill_simgci_sim"].loc["Tom"],
-                         results["Tom_simgci_sim"].loc["Bill"], 8)
+        self.assertAlmostEqual(results["Bill_icweightedjaccard_sim"].loc["Tom"],
+                         results["Tom_icweightedjaccard_sim"].loc["Bill"], 8)
+        self.assertAlmostEqual(results["Bill_nsetsim_sim"].loc["Tom"],
+                         results["Tom_nsetsim_sim"].loc["Bill"], 8)
 
     def test_rank(self):
         disease_id = [TermId.from_curie("MONDO:1234567"), TermId.from_curie("MONDO:2345678")]
@@ -152,15 +152,15 @@ class TestBenchmark(unittest.TestCase):
         diseases = [DiseaseModel(disease_id[i], f"Test_Disease_{i}", disease_features[i], hpo) for i in range(2)]
         benchmark = SimilarityMatrix(hpo, test_samples, 100, num_features_distribution=10, ic_dict=ic_dict, bayes_ic_dict=bayes_ic_dict,
                                      delta_ic_dict=delta_ic_dict, mica_dict=mica_dict, chunksize=1,
-                                     similarity_methods=["simici", "phenomizer", "jaccard", "simgic", "phrank",
-                                                         "simgci",
-                                                         "count"])
+                                     similarity_methods=["setsim", "phenomizer", "jaccard", "icweightedjaccard",
+                                                         "icweightedcount", "phrank", "nsetsim", "count"])
         results = benchmark.compute_diagnostic_similarities(diseases)
         mrank = Rank(results)
         mrank.rank()
         rankings = mrank.get_rankings()
-        self.assertEqual(rankings.loc["Tom", ~rankings.columns.isin(["disease_id", "num_features"])].mean(), 1)
-        self.assertEqual(len(rankings.columns), 16)
+        print(rankings.loc["Tom"])
+        self.assertEqual(1, rankings.loc["Tom", ~rankings.columns.isin(["disease_id", "num_features"])].mean())
+        self.assertEqual(len(rankings.columns), 18)
 
 
 if __name__ == '__main__':

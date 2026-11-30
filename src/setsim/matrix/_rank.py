@@ -33,7 +33,7 @@ class Rank:
 
     def rank(self):
         for method in self.methods:
-            r_matrix = self.matrix[[col for col in self.sims if method in col]].rank(axis=1, ascending=False)
+            r_matrix = self.matrix[[col for col in self.sims if f"_{method}_" in col]].rank(axis=1, ascending=False)
             r_matrix["disease_id"] = self.matrix.iloc[:, 0]
             self.rankings[f"{method}_sim_rank"] = r_matrix.apply(lambda row: row[f'{row["disease_id"]}_{method}_sim'],
                                                                  axis=1)

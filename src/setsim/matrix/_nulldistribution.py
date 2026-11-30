@@ -18,6 +18,7 @@ from setsim.sim import SoraSimilaritiesKernel
 from setsim.sim import NSetSimSimilaritiesKernel
 from setsim.sim import IcWeightedJaccardSimilaritiesKernel
 from setsim.sim import SetSimSimilaritiesKernel
+from setsim.sim import IcWeightedCountSimilaritiesKernel
 from setsim.sim.phenomizer import TermPair
 from setsim.sim.phenomizer._algo import PhenomizerSimilaritiesKernel
 
@@ -80,25 +81,27 @@ class KernelIterator:
     def _define_kernel(self, disease, method) \
             -> typing.Union[SimilaritiesKernel, SimilarityKernel]:
         method = method.lower()
-        if method in ["simici", "setsim", "simgci", "roxas"]:
+        if method in ["setsim", "nsetsim", "sora"]:
             if self.delta_ic_dict is None:
                 raise ValueError("delta_ic_dict must be provided for setsim method.")
-            if method == "simici" or method == "setsim":
-                if method == "setsim":
-                    DeprecationWarning("The name of SumSim method has been changed to SimICI.")
+            if method == "setsim":
                 kernel = SetSimSimilaritiesKernel(disease, self.hpo, self.delta_ic_dict, self.root)
-            elif method == "simgci":
+            elif method == "nsetsim":
                 kernel = NSetSimSimilaritiesKernel(disease, self.hpo, self.delta_ic_dict, self.root)
-            elif method == "roxas":
+            elif method == "sora":
                 kernel = SoraSimilaritiesKernel(disease, self.hpo, self.delta_ic_dict, self.root)
         elif method == "phrank":
             if self.bayes_ic_dict is None:
                 raise ValueError("bayes_ic_dict must be provided for phrank method.")
             kernel = PhrankSimilaritiesKernel(disease, self.hpo, self.bayes_ic_dict, self.root)
-        elif method == "simgic":
+        elif method == "icweightedjaccard":
             if self.ic_dict is None:
-                raise ValueError("ic_dict must be provided for simgic method.")
+                raise ValueError("ic_dict must be provided for icweightedjaccard method.")
             kernel = IcWeightedJaccardSimilaritiesKernel(disease, self.hpo, self.ic_dict, self.root)
+        elif method == "icweightedcount":
+            if self.ic_dict is None:
+                raise ValueError("ic_dict must be provided for icweightedcountmethod.")
+            kernel = IcWeightedCountSimilaritiesKernel(disease, self.hpo, self.ic_dict, self.root)
         elif method == "phenomizer":
             if self.mica_dict is None:
                 if self.ic_dict is None:

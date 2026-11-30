@@ -18,6 +18,7 @@ from setsim.sim._phrank import PhrankSimilarityKernel, PhrankSimilaritiesKernel
 from setsim.sim._sora import SoraSimilarityKernel, SoraSimilaritiesKernel
 from setsim.sim._nsetsim import NSetSimSimilarityKernel, NSetSimSimilaritiesKernel
 from setsim.sim._icweightedjaccard import IcWeightedJaccardSimilarityKernel, IcWeightedJaccardSimilaritiesKernel
+from setsim.sim._icweightedcount import IcWeightedCountSimilarityKernel, IcWeightedCountSimilaritiesKernel
 from setsim.sim._setsim import SetSimSimilaritiesKernel
 
 test_data = resource_filename(__name__, '../data')
@@ -169,7 +170,7 @@ class TestSumsim(unittest.TestCase):
         test_sample_2 = Sample(phenotypic_features=[hpo.get_term("HP:0000152").identifier], label="test", hpo=hpo)
         self.assertAlmostEqual(kernel.compute(test_sample_1, test_sample_2).similarity, 1 / 11, 8)
 
-    def test_simgicimilarities(self):
+    def test_icweightedjaccard(self):
         similarity_kernel = IcWeightedJaccardSimilarityKernel(hpo, ic_dict)
         toms_features = test_samples[0].phenotypic_features
         sample_iteration = [FastPhenotyped(phenotypic_features=toms_features[:i])
@@ -177,6 +178,18 @@ class TestSumsim(unittest.TestCase):
         similarity_results = [round(similarity_kernel.compute(s_iter, test_samples[3]).similarity, 8) for s_iter in
                               sample_iteration]
         similarities_kernel = IcWeightedJaccardSimilaritiesKernel(disease=test_samples[3], hpo=hpo, ic_dict=ic_dict)
+        similarities_result = [round(ic, 8) for ic in similarities_kernel.compute(test_samples[0])]
+        self.assertEqual(similarity_results, similarities_result)
+        self.assertEqual(similarities_kernel.compute(root_sample), [0.0])
+
+    def test_icweightedcount(self):
+        similarity_kernel = IcWeightedCountSimilarityKernel(hpo, ic_dict)
+        toms_features = test_samples[0].phenotypic_features
+        sample_iteration = [FastPhenotyped(phenotypic_features=toms_features[:i])
+                            for i in range(1, len(toms_features) + 1)]
+        similarity_results = [round(similarity_kernel.compute(s_iter, test_samples[3]).similarity, 8) for s_iter in
+                              sample_iteration]
+        similarities_kernel = IcWeightedCountSimilaritiesKernel(disease=test_samples[3], hpo=hpo, ic_dict=ic_dict)
         similarities_result = [round(ic, 8) for ic in similarities_kernel.compute(test_samples[0])]
         self.assertEqual(similarity_results, similarities_result)
         self.assertEqual(similarities_kernel.compute(root_sample), [0.0])

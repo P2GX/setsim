@@ -20,16 +20,17 @@ class Rank:
         self.matrix.iloc[:, 0] = self.matrix.iloc[:, 0].astype(str).str.replace(":", "_").str.replace(" ", "")
         keep_index = [True if diagnosis in self.diseases else False for diagnosis in self.matrix.iloc[:, 0]]
         drop_index = [not idx for idx in keep_index]
+
+        drop_patients = self.matrix.index[drop_index].tolist()
+        keep_patients = self.matrix.index[keep_index].tolist()
+        self.missing_diseases = set(self.matrix.iloc[drop_index, 0].tolist())
         if not all(keep_index):
-            drop_patients = self.matrix.index[drop_index].tolist()
-            keep_patients = self.matrix.index[keep_index].tolist()
-            self.missing_diseases = set(self.matrix.iloc[drop_index, 0].tolist())
             print(f"Removing {len(drop_patients)}  patients with a diagnosis not in the matrix.\n"
                   f"Keeping {len(keep_patients)} patients.\n"
                   f"There are {len(self.missing_diseases)} missing diagnoses.\n")
-            self.drop_patients = drop_patients
-            self.matrix = self.matrix[keep_index]
-            self.rankings = self.matrix.iloc[:, :2]
+        self.drop_patients = drop_patients
+        self.matrix = self.matrix[keep_index]
+        self.rankings = self.matrix.iloc[:, :2]
 
     def rank(self):
         for method in self.methods:

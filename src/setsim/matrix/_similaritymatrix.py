@@ -44,12 +44,15 @@ class SimilarityMatrix(KernelIterator, metaclass=abc.ABCMeta):
         self.patient_table = pd.DataFrame(index=[patient.label for patient in self.patients],
                                           columns=['disease_id', 'num_features'],
                                           data=data)
-        if avoid_max_ic_for_null_patients:
+        if self.n_iter_distribution <= 0:
+            self.precomputed_patients = []
+        elif avoid_max_ic_for_null_patients:
             p_gen = PatientGenerator(self.hpo, self.n_iter_distribution, self.num_features_distribution, self.root,
                                      ic_dict=self.ic_dict)
+            self.precomputed_patients = list(p_gen.generate())
         else:
             p_gen = PatientGenerator(self.hpo, self.n_iter_distribution, self.num_features_distribution, self.root)
-        self.precomputed_patients = [patient for patient in p_gen.generate()]
+            self.precomputed_patients = list(p_gen.generate())
 
     def compute_diagnostic_similarities(self, diseases: Sequence[DiseaseModel]):
         contains_disease_zero_features = False
@@ -79,10 +82,10 @@ class SimilarityMatrix(KernelIterator, metaclass=abc.ABCMeta):
             with multiprocessing.Pool(processes=self.num_cpus) as pool:
                 disease_dicts = pool.imap_unordered(self._compute_across_methods, samples, chunksize=self.chunksize)
                 for result in tqdm(disease_dicts, total=len(samples), desc="Diseases"):
-                    patient_dict = {**patient_dict, **result}
+                    patient_dict.update(result)
         else:
             for disease in tqdm(samples, total=len(samples), desc="Diseases"):
-                patient_dict = {**patient_dict, **self._compute_across_methods(disease)}
+                patient_dict.update(self._compute_across_methods(disease))
         self.patient_table = pd.concat([self.patient_table, pd.DataFrame(patient_dict, index=self.patient_table.index)],
                                        axis=1)
         return self.patient_table

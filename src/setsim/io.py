@@ -147,6 +147,7 @@ def read_hpoa(fpath: str, hpo: hpotk.MinimalOntology, root: str = "HP:0000118", 
     terms_under_root = set(hpo.graph.get_descendants(root, include_source=True))
     annotator = SimpleHpoaDiseaseLoader(hpo)
     disease_annotations = annotator.load(fpath)
+    print(f"HPOA Version {disease_annotations.version}")
     diseases = []
     for annotation in disease_annotations:
         if "OMIM" in annotation.identifier.value or include_non_omim:
